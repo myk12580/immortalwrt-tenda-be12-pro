@@ -30,7 +30,6 @@ uci set firewall.be12_private_wan_v6.target='ACCEPT'
 
 uci set openclash.config.enable='0'
 uci set openclash.config.core_type='Meta'
-uci set nikki.config.enabled='0'
 # Transparent proxy and flow offloading should not compete.
 uci set firewall.@defaults[0].flow_offloading='0'
 uci set firewall.@defaults[0].flow_offloading_hw='0'
@@ -38,5 +37,4 @@ uci commit network
 uci commit system
 uci commit firewall
 uci commit openclash
-uci commit nikki
 exit 0
