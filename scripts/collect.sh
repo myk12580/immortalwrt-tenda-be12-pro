@@ -23,14 +23,13 @@ for package in luci-app-openclash mihomo-meta firewall4 dnsmasq-full; do
   grep -Eq "^${package} " "${manifest[0]}"
 done
 if [ "$FLAVOR" = closed-source ]; then
-  for package in luci-app-nikki nikki kmod-mt_wifi7 kmod-mt_hwifi kmod-mt7992 wifi-profile luci-app-mtwifi-cfg; do
+  for package in kmod-mt_wifi7 kmod-mt_hwifi kmod-mt7992 wifi-profile luci-app-mtwifi-cfg; do
     grep -Eq "^${package} " "${manifest[0]}"
   done
-else
-  if grep -Eq '^(nikki|luci-app-nikki|luci-i18n-nikki-[^ ]+) ' "${manifest[0]}"; then
-    echo 'Open-source firmware must not include Nikki' >&2
-    exit 1
-  fi
+fi
+if grep -Eq '^(nikki|luci-app-nikki|luci-i18n-nikki-[^ ]+) ' "${manifest[0]}"; then
+  echo "${FLAVOR} firmware must not include Nikki" >&2
+  exit 1
 fi
 cp "$TARGET/profiles.json" firmware/
 cp build-info/full.config build-info/diffconfig build-info/source-versions.txt firmware/
@@ -43,7 +42,7 @@ printf '%s\n' "$FLAVOR" > firmware/build-flavor.txt
   if [ "$FLAVOR" = open-source ]; then
     echo 'OpenClash 和 Mihomo 已预装，OpenClash 默认关闭；LAN 地址 192.168.1.1。'
   else
-    echo 'OpenClash 与 Nikki 已预装，默认关闭；LAN 地址 192.168.10.1。'
+    echo 'OpenClash 与 Mihomo Meta 已预装（不含 Nikki），OpenClash 默认关闭；LAN 地址 192.168.10.1。'
   fi
   echo 'WAN 允许私有局域网入站访问本机。'
   echo '```'
