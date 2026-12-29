@@ -12,12 +12,12 @@
 ## 已集成
 
 - LuCI 网页管理、HTTPS、简体中文。
-- 开源版仅集成 OpenClash；闭源版保留 OpenClash 与 Nikki。
+- 开源版与闭源版均仅集成 OpenClash，不安装 Nikki。
 - 稳定版 `mihomo-meta`：在云端从源代码编译 ARM64 内核，Nikki 使用 `/usr/bin/mihomo`，OpenClash 的 `/etc/openclash/core/clash_meta` 链接到同一内核。无需首次启动时另行下载内核。
 - firewall4 / nftables、dnsmasq-full、TUN、TPROXY 及插件依赖。
 - 上级局域网经 WAN 访问路由器的规则。
 
-**开源版只保留 OpenClash，默认关闭，不安装 Nikki、Nikki 页面及其语言包。** 稳定版 Mihomo 仍从已固定版本的作者 feed 编译，作为 OpenClash 的 Meta 内核；保留编译配方不代表安装 Nikki 插件。闭源版仍预装两个插件，默认关闭，每次只启用一个。使用前在 LuCI 导入自己的订阅或配置；仓库不包含代理订阅或代理账号。OpenClash 需要的 GeoIP/GeoSite 数据可在界面中更新。firewall4 的软/硬件流量卸载默认关闭。
+**开源版与闭源版都只保留 OpenClash，默认关闭，不安装 Nikki、Nikki 页面及其语言包。** 稳定版 Mihomo 仍从已固定版本的作者 feed 编译，作为 OpenClash 的 Meta 内核；保留编译配方不代表安装 Nikki 插件。使用前在 LuCI 导入自己的订阅或配置；仓库不包含代理订阅或代理账号。OpenClash 需要的 GeoIP/GeoSite 数据可在界面中更新。firewall4 的软/硬件流量卸载默认关闭。
 
 ## 开源版默认设置
 
@@ -62,7 +62,7 @@ Actions 中也保留独立 artifact：`open-source-tenda-be12-pro-运行编号` 
 | --- | --- |
 | `*tenda_be12-pro-squashfs-sysupgrade.bin` | 已运行兼容 OpenWrt/ImmortalWrt 的设备升级用 |
 | `*tenda_be12-pro-initramfs-kernel.bin` | 临时内存启动/安装流程使用，不是通用原厂升级包 |
-| `*.manifest` | 实际固件内的包及版本，工作流验证两个插件和内核都已包含 |
+| `*.manifest` | 实际固件内的包及版本，工作流验证 OpenClash 与内核都已包含 |
 | `sha256sums` | 固件完整性校验 |
 | `full.config`、`diffconfig`、`source-versions.txt` | 最终配置与源码/feed 版本 |
 | `build-flavor.txt` | 标明 `open-source` 或 `closed-source` |
@@ -93,7 +93,7 @@ WAN zone 的默认入站策略和 WAN→LAN 转发策略保持官方默认，防
 
 `config/be12-pro.config` 为最小增量配置，`make defconfig` 展开官方默认依赖。使用单设备模式的 `CONFIG_TARGET_mediatek_filogic_DEVICE_tenda_be12-pro=y`；不引入本固件用不到且存在配置依赖循环的视频 feed。不要删掉官方设备默认驱动，也不要通过盲目扩大 rootfs 配置改变物理 NAND 分区。编译日志会显示空间超限等问题。
 
-闭源版的锁定和增量配置位于 `config/closed-source/`，使用该分支配套的 `openwrt-25.12` packages/luci/routing/telephony feed 固定版本，加上 Nikki 官方 feed。`scripts/prepare-closed.sh` 从固定源码读取 `defconfig/low-mem-512m/mt7987-mt7992-be7200.config`，保留完整驱动设置，去掉 Routerich 设备，再叠加 `config/closed-source/be12-pro.config`。**不要把开源版配置直接用于闭源版**：闭源版需要完整的厂商 Wi-Fi 7 栈和 `DRIVER_11BE_SUPPORT`。
+闭源版的锁定和增量配置位于 `config/closed-source/`，使用该分支配套的 `openwrt-25.12` packages/luci/routing/telephony feed 固定版本，加上 Nikki 官方 feed（仅用于编译 `mihomo-meta` 内核，不安装 Nikki 插件）。`scripts/prepare-closed.sh` 从固定源码读取 `defconfig/low-mem-512m/mt7987-mt7992-be7200.config`，保留完整驱动设置，去掉 Routerich 设备，再叠加 `config/closed-source/be12-pro.config`。**不要把开源版配置直接用于闭源版**：闭源版需要完整的厂商 Wi-Fi 7 栈和 `DRIVER_11BE_SUPPORT`。
 
 闭源工作流在编译前检查设备、Wi-Fi 7 支持、厂商无线驱动和代理插件；生成固件后再次检查 manifest 中的实际驱动与插件。任何缺失都会阻止发布。
 
