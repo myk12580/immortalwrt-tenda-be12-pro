@@ -13,7 +13,7 @@
 
 - LuCI 网页管理、HTTPS、简体中文。
 - 开源版与闭源版均仅集成 OpenClash，不安装 Nikki。
-- 稳定版 `mihomo-meta`：在云端从源代码编译 ARM64 内核，Nikki 使用 `/usr/bin/mihomo`，OpenClash 的 `/etc/openclash/core/clash_meta` 链接到同一内核。无需首次启动时另行下载内核。
+- 稳定版 `mihomo-meta`：在云端从源代码编译 ARM64 内核，安装为 `/usr/bin/mihomo`，OpenClash 的 `/etc/openclash/core/clash_meta` 链接到同一内核。无需首次启动时另行下载内核。
 - firewall4 / nftables、dnsmasq-full、TUN、TPROXY 及插件依赖。
 - 上级局域网经 WAN 访问路由器的规则。
 
