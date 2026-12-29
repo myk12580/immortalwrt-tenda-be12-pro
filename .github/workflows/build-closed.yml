@@ -96,10 +96,11 @@ jobs:
           make defconfig 2>&1 | tee ../build-info/defconfig.log
           cp .config ../build-info/full.config
           ./scripts/diffconfig.sh > ../build-info/diffconfig
-          for symbol in TARGET_mediatek TARGET_mediatek_filogic TARGET_MULTI_PROFILE TARGET_DEVICE_mediatek_filogic_DEVICE_tenda_be12-pro DRIVER_11BE_SUPPORT PACKAGE_kmod-mt_wifi7 PACKAGE_kmod-mt_hwifi PACKAGE_kmod-mt7992 PACKAGE_wifi-profile PACKAGE_luci-app-mtwifi-cfg PACKAGE_luci-app-openclash PACKAGE_luci-app-nikki PACKAGE_nikki PACKAGE_mihomo-meta PACKAGE_firewall4 PACKAGE_dnsmasq-full PACKAGE_kmod-mt798x-2p5g-phy PACKAGE_mt798x-2p5g-phy-firmware-internal PACKAGE_kmod-phy-airoha-en8811h PACKAGE_airoha-en8811h-firmware CCACHE; do
+          for symbol in TARGET_mediatek TARGET_mediatek_filogic TARGET_MULTI_PROFILE TARGET_DEVICE_mediatek_filogic_DEVICE_tenda_be12-pro DRIVER_11BE_SUPPORT PACKAGE_kmod-mt_wifi7 PACKAGE_kmod-mt_hwifi PACKAGE_kmod-mt7992 PACKAGE_wifi-profile PACKAGE_luci-app-mtwifi-cfg PACKAGE_luci-app-openclash PACKAGE_mihomo-meta PACKAGE_firewall4 PACKAGE_dnsmasq-full PACKAGE_kmod-mt798x-2p5g-phy PACKAGE_mt798x-2p5g-phy-firmware-internal PACKAGE_kmod-phy-airoha-en8811h PACKAGE_airoha-en8811h-firmware CCACHE; do
             grep -Fx "CONFIG_${symbol}=y" .config
           done
           ! grep -Eq '^CONFIG_TARGET_DEVICE_.*routerich.*=y$' .config
+          ! grep -Eq '^CONFIG_PACKAGE_(luci-app-nikki|luci-i18n-nikki-zh-cn|nikki)=y$' .config
           bash -n ../scripts/*.sh
           sh -n files/etc/uci-defaults/zzz-be12-pro-custom
 
