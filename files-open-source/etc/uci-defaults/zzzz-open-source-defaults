@@ -14,6 +14,13 @@ uci set firewall.@defaults[0].flow_offloading='1'
 uci set firewall.@defaults[0].flow_offloading_hw='1'
 uci commit firewall
 
+# Drop the retired nikki feed from the apk repo list. Otherwise apk update
+# reports an unavailable repository and apk upgrade refuses to run.
+REPO_FILE=/etc/apk/repositories.d/distfeeds.list
+if [ -f "$REPO_FILE" ]; then
+  sed -i 's|^https://downloads.immortalwrt.org/snapshots/packages/aarch64_cortex-a53/nikki/packages.adb|#&|' "$REPO_FILE"
+fi
+
 # Set the requested default on a fresh install. Preserve an existing password
 # when sysupgrade keeps the user's /etc/shadow. Other users stay intact.
 if grep -q '^root::' /etc/shadow; then
