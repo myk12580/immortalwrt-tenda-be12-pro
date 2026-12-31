@@ -12,6 +12,12 @@ uci commit dhcp
 # kernel ships the MT7987 PPE driver, so wired NAT traffic can be offloaded.
 uci set firewall.@defaults[0].flow_offloading='1'
 uci set firewall.@defaults[0].flow_offloading_hw='1'
+
+# Drop the stock rules that accept all private-source traffic on the WAN zone.
+# The uplink is a shared Wi-Fi LAN, so upstream hosts must not reach the router
+# management, DNS or proxy ports through the WAN interface.
+uci -q delete firewall.be12_private_wan_v4
+uci -q delete firewall.be12_private_wan_v6
 uci commit firewall
 
 # Drop the retired nikki feed from the apk repo list. Otherwise apk update
