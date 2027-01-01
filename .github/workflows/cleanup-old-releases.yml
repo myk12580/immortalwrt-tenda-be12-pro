@@ -1,0 +1,85 @@
+name: Cleanup old firmware Releases
+
+# 每条路线（open-source / closed-source）只保留最近 2 个已发布 Release。
+# 定时触发默认 dry-run 预览；确认无误后可把 DRY_RUN 改为 false，或在手动运行时选择 false 真正删除。
+
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '只预览不删除（true=预览，false=实际删除）'
+        required: true
+        default: 'true'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cleanup-old-releases.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cleanup-old-releases
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      KEEP_PER_ROUTE: '2'
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'true' }}
+    steps:
+      - name: Keep latest 2 published Releases per route
+        run: |
+          set -euo pipefail
+          REPO="$GITHUB_REPOSITORY"
+          echo "DRY_RUN=$DRY_RUN KEEP_PER_ROUTE=$KEEP_PER_ROUTE"
+
+          # 只处理已公开发布的 Release；构建前预留的 tag 没有 Release，不会被触碰
+          gh api --paginate "repos/$REPO/releases?per_page=100" \
+            --jq '.[] | select(.draft == false) | [.tag_name, .published_at] | @tsv' \
+            > /tmp/releases.tsv
+
+          {
+            echo '## Release 清理报告'
+            echo
+            echo "- 模式：$([ "$DRY_RUN" = 'true' ] && echo '预览（未删除）' || echo '实际删除')"
+            echo "- 策略：每条路线仅保留最近 $KEEP_PER_ROUTE 个已发布 Release"
+            echo
+            echo '| 路线 | Release | 处理 |'
+            echo '| --- | --- | --- |'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          for route in open-source closed-source; do
+            echo "=== 路线: $route ==="
+            mapfile -t tags < <(LC_ALL=C awk -v p="${route}-" '$1 ~ "^" p {print $1 "\t" $2}' /tmp/releases.tsv \
+              | LC_ALL=C sort -k2,2r | cut -f1)
+            echo "已发布 Release 数: ${#tags[@]}"
+            for i in "${!tags[@]}"; do
+              tag="${tags[$i]}"
+              if [ "$i" -lt "$KEEP_PER_ROUTE" ]; then
+                echo "  KEEP   $tag"
+                echo "| $route | \`$tag\` | 保留 |" >> "$GITHUB_STEP_SUMMARY"
+              else
+                echo "  DELETE $tag"
+                echo "| $route | \`$tag\` | 删除 |" >> "$GITHUB_STEP_SUMMARY"
+                if [ "$DRY_RUN" = 'true' ]; then
+                  echo "    (dry-run，未执行)"
+                else
+                  gh release delete "$tag" --repo "$REPO" --yes
+                  # 删除 Release 不会自动删 tag，需单独清理
+                  if ! gh api -X DELETE "repos/$REPO/git/refs/tags/$tag" >/dev/null 2>&1; then
+                    echo "    tag 删除失败或已不存在: $tag"
+                  fi
+                fi
+              fi
+            done
+          done
