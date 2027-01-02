@@ -1,7 +1,7 @@
 name: Cleanup old firmware Releases
 
-# 每条路线（open-source / closed-source）只保留最近 2 个已发布 Release。
-# 定时触发默认 dry-run 预览；确认无误后可把 DRY_RUN 改为 false，或在手动运行时选择 false 真正删除。
+# 每条分支/路线（open-source / closed-source）只保留最近 2 个已发布 Release。
+# 自动触发（定时 / 构建完成 / 推送本文件）时真正删除；手动运行可选 dry_run=true 先预览。
 
 on:
   schedule:
@@ -16,6 +16,11 @@ on:
         options:
           - 'true'
           - 'false'
+  workflow_run:
+    workflows:
+      - 'Build BE12 Pro - Open Source'
+      - 'Build BE12 Pro - Closed Source'
+    types: [completed]
   push:
     branches: [main]
     paths:
@@ -35,7 +40,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       KEEP_PER_ROUTE: '2'
-      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'true' }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
     steps:
       - name: Keep latest 2 published Releases per route
         run: |
