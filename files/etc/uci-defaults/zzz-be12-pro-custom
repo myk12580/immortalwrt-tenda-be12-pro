@@ -37,4 +37,19 @@ uci commit network
 uci commit system
 uci commit firewall
 uci commit openclash
+
+# OpenClash's init script runs `chown root:root "$CLASH"` on every start.
+# /etc/openclash/clash is a symlink to the read-only mihomo core, so overlayfs
+# copies the 57 MB binary into /usr/libexec/mihomo on the UBIFS overlay at
+# boot. Skip the chown when $CLASH is a symlink. Runs before S99openclash.
+OC_INIT=/etc/init.d/openclash
+if [ -f "$OC_INIT" ] && ! grep -q '\[ -L "\$CLASH" \]' "$OC_INIT"; then
+	sed 's#chown root:root "\$CLASH"#[ -L "$CLASH" ] || chown root:root "$CLASH"#' "$OC_INIT" > /tmp/openclash.init.new
+	if grep -q '\[ -L "\$CLASH" \]' /tmp/openclash.init.new; then
+		chmod 0755 /tmp/openclash.init.new
+		mv /tmp/openclash.init.new "$OC_INIT"
+	else
+		rm -f /tmp/openclash.init.new
+	fi
+fi
 exit 0
